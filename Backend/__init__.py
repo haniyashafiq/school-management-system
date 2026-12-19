@@ -1,30 +1,32 @@
-from flask import Flask
-from flask import Blueprint, render_template, request, redirect, url_for
-from flask_sqlalchemy import SQLAlchemy
-import traceback
-from .models import db, Student, Course, Class, AcademicYear, Evaluation, EvaluationType, ClassCourse, Fees, Result, EvaluationStudentResult, Attendance, StudentAttendance
-from .student import student_bp
-from .attendance import attendance_bp
-from .classes import classes_bp
-from .courses import courses_bp
-from .evaluation import evaluation_bp
-from .fees import fees_bp
-from .results import results_bp
-from .dashboard import dashboard_bp
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from pymongo import MongoClient
 
-def create_app():
-    app = Flask(__name__)
-    app.secret_key = 'your-secret-key'
-    app.config['SQLALCHEMY_DATABASE_URI'] = (
-        "mssql+pyodbc://DESKTOP-MKB86PI/StudentRecords"
-        "?driver=ODBC+Driver+17+for+SQL+Server"
-        "&Trusted_Connection=yes"
-    )
-    app.config['DEBUG'] = True
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['PROPAGATE_EXCEPTIONS'] = True
+from .config import Config
+from .models import db
+
+
+def create_app(config_class=Config):
+    app = Flask(__name__, template_folder="templates", static_folder="static")
+    app.config.from_object(config_class)
+    app.permanent_session_lifetime = app.config["PERMANENT_SESSION_LIFETIME"]
 
     db.init_app(app)
+    app.mongo = MongoClient(app.config["MONGO_URI"])
+    app.mongo_db = app.mongo[app.config["MONGO_DB"]]
+
+    from .attendance import attendance_bp
+    from .auth import auth_bp
+    from .classes import classes_bp
+    from .courses import courses_bp
+    from .dashboard import dashboard_bp
+    from .evaluation import evaluation_bp
+    from .fees import fees_bp
+    from .notes import notes_bp
+    from .reports import reports_bp
+    from .results import results_bp
+    from .student import student_bp
+
+    app.register_blueprint(auth_bp)
     app.register_blueprint(student_bp)
     app.register_blueprint(attendance_bp)
     app.register_blueprint(classes_bp)
@@ -33,35 +35,47 @@ def create_app():
     app.register_blueprint(fees_bp)
     app.register_blueprint(results_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(notes_bp)
 
-    @app.route('/')
+    public_endpoints = {
+        "index",
+        "about",
+        "contact",
+        "auth.login",
+        "static",
+    }
+
+    @app.before_request
+    def enforce_auth():
+        endpoint = request.endpoint or ""
+        if endpoint in public_endpoints or endpoint.startswith("static"):
+            return None
+        if not session.get("admin_id"):
+            return redirect(url_for("auth.login", next=request.path))
+        if (
+            session.get("role_name") == "READONLY"
+            and request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and endpoint != "auth.logout"
+        ):
+            flash("The read-only role cannot change records.", "warning")
+            return redirect(request.referrer or url_for("dashboard.dashboard"))
+        return None
+
+    @app.route("/")
     def index():
-        return render_template('index.html')
-    
-    @app.route("/force_error")
-    def force_error():
-        raise RuntimeError("This is a test error to force a traceback!")
+        return render_template("index.html")
 
-
-    @app.route('/dashboard')
-    def dashboard():
-        return render_template('dashboard.html')
-
-    @app.route('/about')
+    @app.route("/about")
     def about():
-        return render_template('about.html')
+        return render_template("about.html")
 
-    @app.route('/contact')
+    @app.route("/contact")
     def contact():
-        return render_template('contact.html')    
+        return render_template("contact.html")
 
-    @app.route("/test_db")
-    def test_db():
-        from .models import AcademicYear
-        result = AcademicYear.query.first()
-        return f"Connected to DB! First Academic Year: {result.academic_name}" if result else "DB is connected, but no data."
-
- 
+    @app.teardown_appcontext
+    def close_mongo(_exc):
+        return None
 
     return app
-

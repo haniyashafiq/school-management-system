@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h2>Reports</h2>
+<p>These pages read PostgreSQL views rather than assembling the joins in Python.</p>
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#att">Attendance</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#fee">Fees</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#res">Results</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#camp">Campuses</button></li>
+</ul>
+<div class="tab-content pt-3">
+  <div class="tab-pane fade show active" id="att">
+    <table class="table table-sm"><thead><tr><th>Student</th><th>Class</th><th>Present</th><th>Absent</th><th>%</th></tr></thead>
+    <tbody>
+    {% for r in attendance %}
+      <tr><td>{{ r.first_name }} {{ r.last_name }}</td><td>{{ r.class_name }} {{ r.section }}</td><td>{{ r.present_days }}</td><td>{{ r.absent_days }}</td><td>{{ r.attendance_pct }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+  <div class="tab-pane fade" id="fee">
+    <table class="table table-sm"><thead><tr><th>Student</th><th>Title</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in fees %}
+      <tr><td>{{ r.first_name }} {{ r.last_name }}</td><td>{{ r.fee_title }}</td><td>{{ r.balance }}</td><td>{{ r.status }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+  <div class="tab-pane fade" id="res">
+    <table class="table table-sm"><thead><tr><th>Student</th><th>Class</th><th>Avg %</th><th>Campus</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr><td>{{ r.student_name }}</td><td>{{ r.class_name }}</td><td>{{ r.avg_pct }}</td><td>{{ r.campus_id }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+  <div class="tab-pane fade" id="camp">
+    <p>Counts come from <code>dist_student</code> after campus fragments are loaded.</p>
+    <table class="table table-sm"><thead><tr><th>Campus</th><th>Students</th></tr></thead>
+    <tbody>
+    {% for r in campuses %}
+      <tr><td>{{ r.campus_id }}</td><td>{{ r.student_count }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

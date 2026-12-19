@@ -1,0 +1,8 @@
+body {
+  background: #f5f7fb;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+.navbar-brand { font-weight: 700; }
+.card { border: 0; }
+.table thead th { white-space: nowrap; }
+.flash-stack { max-width: 1100px; margin: 1rem auto 0; }
