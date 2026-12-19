@@ -1,0 +1,10 @@
+pytest -q (after PostgreSQL HQ load)
+8 passed in 0.90s
+
+Covered proposal cases:
+- login success and failure
+- duplicate attendance upserts to one row
+- marks overflow rejected
+- overpayment rolls back
+- DELETE FROM class blocked by FK
+- idx_student_last_name present after indexing

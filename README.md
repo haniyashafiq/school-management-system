@@ -1,41 +1,50 @@
-## Student Record Keeping System
-A web application built with Flask and SQL Server to manage student records, attendance, courses, evaluations, fees, and results. The system enables admins to efficiently add, edit, view, and delete student-related information.
+# School Management System (CSC-470 CCA)
 
-# Features
-Student management (add, edit, view, delete)
+Flask web application on **PostgreSQL 18** for Bahria University Advance Database Lab. MongoDB stores student notes. Campus fragments reconstruct at HQ through `postgres_fdw`.
 
-Attendance tracking
+Group: Saniya Ahmed (02-134232-053), Haniya Shafiq (02-134232-070).
 
-Course and class management
+The proposal named SQL Server. This repository uses PostgreSQL, which the CCA brief allows. Details: `docs/CHANGE_NOTE.md`, `docs/REPORT.md`.
 
-Fee management
+## Prerequisites
 
-Evaluation and result tracking
+- PostgreSQL 18 (`psql`, `pg_dump`, `pg_restore` on PATH)
+- MongoDB listening on `localhost:27017`
+- Python 3.11+
 
-Dashboard with recent notices and statistics
+## Setup
 
-# Technologies Used
-Backend: Python, Flask, SQLAlchemy
-
-Database: Microsoft SQL Server
-
-Frontend: HTML, CSS (Bootstrap), Jinja2 templates
-
-Version Control: Git, GitHub
-
-# Setup Instructions
-Create a new SQL Server database.
-
-Run the SQL script located in /database/StudentRecords.sql to create tables and insert sample data.
-
-Install Python dependencies:
-
+```powershell
+cd D:\projects\student-record-system
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Run the Flask app
-Open on your browser
+copy .env.example .env
+# Edit .env: PGPASSWORD, APP_DB_PASSWORD, FLASK_SECRET_KEY
+python database/setup_postgres.py
+python database/run_evidence.py
+pytest -q
+python -m Backend.run
+```
 
-# How to Contribute
-Feel free to fork the repository and create pull requests. For major changes, please open an issue first to discuss what you would like to change.
+Open `http://127.0.0.1:5000` and sign in as `admin` / `Admin@123`.
 
-# License
-MIT License
+`run_evidence.py` loads ~2000 students, captures EXPLAIN before/after indexes, runs the payment concurrency demo, copies campus fragments, restores a backup copy, and seeds MongoDB.
+
+## Project layout
+
+| Path | Role |
+| --- | --- |
+| `database/01_schema.sql` … `07_roles.sql` | 3NF schema, functions, procedures, triggers, views, RBAC |
+| `database/09_generate_data.py` | Large dataset for plans |
+| `database/10_indexes.sql` | Secondary indexes |
+| `database/13_campus_fdw.sql` | Horizontal fragments |
+| `database/16_oracle_object_relational.sql` | Labs 01–02 LiveSQL appendix |
+| `Backend/` | Flask application (calls `sp_*` and views) |
+| `docs/` | ERD, data dictionary, report, viva sheet |
+| `evidence/` | EXPLAIN, concurrency, backup, MongoDB, FDW logs |
+| `tests/` | Proposal test cases |
+
+## Oracle appendix
+
+Paste `database/16_oracle_object_relational.sql` into [Oracle LiveSQL](https://livesql.oracle.com).
