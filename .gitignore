@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+*.log
+backups/*.dump
+backups/*.sql
+!backups/.gitkeep
+.idea/
+.vscode/
