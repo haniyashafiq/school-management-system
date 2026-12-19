@@ -1,0 +1,24 @@
+Sort  (cost=51.89..51.90 rows=1 width=400) (actual time=1.613..1.633 rows=426.00 loops=1)
+  Sort Key: s.student_id, a.att_date
+  Sort Method: quicksort  Memory: 48kB
+  Buffers: shared hit=579
+  ->  Nested Loop  (cost=0.43..51.88 rows=1 width=400) (actual time=0.079..1.448 rows=426.00 loops=1)
+        Buffers: shared hit=573
+        ->  Nested Loop  (cost=0.15..43.27 rows=1 width=358) (actual time=0.050..0.766 rows=120.00 loops=1)
+              Buffers: shared hit=273
+              ->  Seq Scan on student s  (cost=0.00..35.06 rows=1 width=244) (actual time=0.032..0.542 rows=120.00 loops=1)
+                    Filter: ((last_name)::text = 'Khan'::text)
+                    Rows Removed by Filter: 1884
+                    Buffers: shared hit=33
+              ->  Index Scan using class_pkey on class c  (cost=0.15..8.17 rows=1 width=122) (actual time=0.001..0.001 rows=1.00 loops=120)
+                    Index Cond: (class_id = s.class_id)
+                    Index Searches: 120
+                    Buffers: shared hit=240
+        ->  Index Scan using uq_attendance on attendance a  (cost=0.28..8.61 rows=1 width=46) (actual time=0.004..0.005 rows=3.55 loops=120)
+              Index Cond: ((student_id = s.student_id) AND (att_date >= '2025-09-01'::date) AND (att_date <= '2025-09-08'::date))
+              Index Searches: 120
+              Buffers: shared hit=300
+Planning:
+  Buffers: shared hit=257
+Planning Time: 3.594 ms
+Execution Time: 1.701 ms

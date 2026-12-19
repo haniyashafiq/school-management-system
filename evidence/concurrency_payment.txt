@@ -1,0 +1,15 @@
+Created fee_id=2005 with amount_due=1000.00 and no payments.
+Session A: CALL sp_record_payment(..., 1000) — waiting to commit.
+Session B blocked or failed while A held FOR UPDATE: canceling statement due to lock timeout
+CONTEXT:  while locking tuple (18,82) in relation "fee"
+SQL statement "SELECT amount_due                FROM fee
+    WHERE fee_id = p_fee_id
+    FOR UPDATE"
+PL/pgSQL function sp_record_payment(integer,numeric,character varying) line 7 at SQL statement
+
+Session A: COMMIT — payment of 1000 is durable.
+Session B after A committed: payment rejected (CheckViolation: Payment of 1000 would exceed outstanding balance 0.00
+CONTEXT:  PL/pgSQL function sp_record_payment(integer,numeric,character varying) line 21 at RAISE
+)
+Final fee status=Paid, amount_due=1000.00, balance=0.00
+Payment rows for this fee: 1

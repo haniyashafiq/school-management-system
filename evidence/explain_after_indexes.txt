@@ -1,0 +1,36 @@
+Sort  (cost=269.45..270.65 rows=479 width=144) (actual time=0.956..0.967 rows=426.00 loops=1)
+  Sort Key: s.student_id, a.att_date
+  Sort Method: quicksort  Memory: 48kB
+  Buffers: shared hit=87 read=2
+  ->  Nested Loop  (cost=41.37..248.13 rows=479 width=144) (actual time=0.148..0.889 rows=426.00 loops=1)
+        Buffers: shared hit=87 read=2
+        ->  Hash Join  (cost=41.21..233.36 rows=479 width=30) (actual time=0.138..0.804 rows=426.00 loops=1)
+              Hash Cond: (a.student_id = s.student_id)
+              Buffers: shared hit=83 read=2
+              ->  Seq Scan on attendance a  (cost=0.00..171.09 rows=8006 width=14) (actual time=0.012..0.423 rows=8006.00 loops=1)
+                    Filter: ((att_date >= '2025-09-01'::date) AND (att_date <= '2025-09-08'::date))
+                    Buffers: shared hit=51
+              ->  Hash  (cost=39.71..39.71 rows=120 width=20) (actual time=0.084..0.084 rows=120.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                    Buffers: shared hit=32 read=2
+                    ->  Bitmap Heap Scan on student s  (cost=5.21..39.71 rows=120 width=20) (actual time=0.043..0.072 rows=120.00 loops=1)
+                          Recheck Cond: ((last_name)::text = 'Khan'::text)
+                          Heap Blocks: exact=32
+                          Buffers: shared hit=32 read=2
+                          ->  Bitmap Index Scan on idx_student_last_name  (cost=0.00..5.18 rows=120 width=0) (actual time=0.034..0.034 rows=120.00 loops=1)
+                                Index Cond: ((last_name)::text = 'Khan'::text)
+                                Index Searches: 1
+                                Buffers: shared read=2
+        ->  Memoize  (cost=0.16..0.57 rows=1 width=122) (actual time=0.000..0.000 rows=1.00 loops=426)
+              Cache Key: s.class_id
+              Cache Mode: logical
+              Hits: 424  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              Buffers: shared hit=4
+              ->  Index Scan using class_pkey on class c  (cost=0.15..0.56 rows=1 width=122) (actual time=0.002..0.002 rows=1.00 loops=2)
+                    Index Cond: (class_id = s.class_id)
+                    Index Searches: 2
+                    Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=154 read=8
+Planning Time: 6.395 ms
+Execution Time: 1.024 ms

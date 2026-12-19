@@ -1,0 +1,7 @@
+pg_dump custom format written to D:\Projects\student-record-system\backups\school_hq.dump (294257 bytes)
+original  student=2004 payment=4
+restored  student=2004 payment=4
+Recovery design (Lab 06): PostgreSQL uses WAL with steal/no-force buffering.
+A committed transaction is durable because its WAL records reached stable storage
+before COMMIT returned. pg_dump is the administrative backup used here to restore
+a copy of school_hq after a simulated loss of the restore-test database.
