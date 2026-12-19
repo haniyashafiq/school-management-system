@@ -1,0 +1,8 @@
+Horizontal fragmentation of student by campus_id
+school_khi fragment rows: 1002
+school_lhr fragment rows: 1002
+HQ local student counts: [('KHI', 1002), ('LHR', 1002)]
+dist_student reconstructed counts: [('KHI', 1002), ('LHR', 1002)]
+Completeness: every student appears in the fragment of their campus.
+Disjointness: CHECK (campus_id = fragment campus) on each campus database.
+Reconstruction: CREATE VIEW dist_student AS SELECT * FROM student_khi UNION ALL SELECT * FROM student_lhr

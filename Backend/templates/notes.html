@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Student notes{% endblock %}
+{% block content %}
+<h2>MongoDB student notes</h2>
+<p>Notes are documents with tags. Relational student ids are referenced, not embedded, because a student already has a PostgreSQL row.</p>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3"><input class="form-control" name="student_id" value="{{ student_id }}" placeholder="Student id" /></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+{% if session.get('role_name') == 'ADMIN' %}
+<form method="post" action="{{ url_for('notes.add_note') }}" class="row g-2 card shadow-sm p-3 mb-4">
+  <div class="col-md-3">
+    <select class="form-select" name="student_id" required>
+      {% for s in students %}<option value="{{ s.student_id }}">{{ s.student_id }} {{ s.last_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><input class="form-control" name="note_type" value="general" /></div>
+  <div class="col-md-3"><input class="form-control" name="tags" placeholder="tags,comma,separated" /></div>
+  <div class="col-md-4"><input class="form-control" name="body" placeholder="Note text" required /></div>
+  <div class="col-12"><button class="btn btn-primary">Add note</button></div>
+</form>
+{% endif %}
+<div class="row">
+  <div class="col-md-8">
+    {% for n in notes %}
+    <div class="card shadow-sm p-3 mb-2">
+      <strong>Student {{ n.student_id }}</strong> · {{ n.note_type }} · {{ n.author }}
+      <div>{{ n.body }}</div>
+      <small class="text-muted">{{ n.tags }} · {{ n.created_at }}</small>
+    </div>
+    {% else %}
+    <p class="text-muted">No notes yet. Run <code>python database/15_mongo_seed.py</code>.</p>
+    {% endfor %}
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm p-3">
+      <h6>Notes per student</h6>
+      <ul class="list-group list-group-flush">
+        {% for a in agg %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ a._id }}</span><span>{{ a.count }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

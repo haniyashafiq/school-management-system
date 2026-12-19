@@ -1,0 +1,7 @@
+Embedding vs referencing: each note stores student_id as a reference to PostgreSQL student.
+A note is not embedded in the student row because attendance, fees and results already live in 3NF tables.
+Tags are embedded in the note because they are small, always read with the note, and have no independent lifecycle.
+student_notes count: 120
+activity_logs count: 120
+notes per student (top): [{'_id': 20, 'count': 4}, {'_id': 18, 'count': 4}, {'_id': 19, 'count': 4}, {'_id': 2, 'count': 4}, {'_id': 21, 'count': 4}, {'_id': 26, 'count': 4}, {'_id': 3, 'count': 4}, {'_id': 14, 'count': 4}]
+events per day (sample): [{'_id': '2026-11-08', 'events': 1}, {'_id': '2026-11-09', 'events': 2}, {'_id': '2026-11-10', 'events': 4}, {'_id': '2026-11-11', 'events': 1}, {'_id': '2026-11-12', 'events': 2}, {'_id': '2026-11-14', 'events': 4}, {'_id': '2026-11-15', 'events': 2}, {'_id': '2026-11-16', 'events': 1}]
